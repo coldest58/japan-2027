@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>必買清單｜日本冬季之旅</title>
+<style>
+:root{--ink:#0f2340;--acc:#d6402b;--bg:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Noto Sans TC",sans-serif}
+header{background:var(--ink);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:1.5rem}
+header a{color:#fff}
+main{max-width:640px;margin:0 auto;padding:16px}
+form,.item{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+input,select{width:100%;font:inherit;padding:10px;margin-bottom:8px;border:1px solid #cbd2dd;border-radius:8px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 16px;background:var(--acc);color:#fff;cursor:pointer}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input{width:22px;height:22px;margin:3px 0 0;flex:none}
+.row div{flex:1;min-width:0;overflow-wrap:anywhere}
+.done h2{text-decoration:line-through;opacity:.5}
+h2{margin:0;font-size:1.05rem}
+p{margin:4px 0;font-size:.9rem}
+ul{margin:6px 0;padding-left:18px;font-size:.9rem}
+.chips a{display:inline-block;margin:4px 6px 0 0;padding:4px 10px;border:1px solid #cbd2dd;border-radius:99px;font-size:.85rem;text-decoration:none;color:var(--ink)}
+.del{background:none;color:#888;padding:0 4px}
+.note{font-size:.8rem;color:#667}
+</style>
+</head>
+<body>
+<header><a href="./">← 回每日地圖</a><h1>必買清單</h1></header>
+<main>
+<form id="f">
+<input name="n" placeholder="要買什麼（必填）" required>
+<input name="s" placeholder="哪個品牌或店（用來找附近門市）">
+<input name="u" type="url" placeholder="商品網址（可不填）">
+<input name="m" placeholder="備註：尺寸、顏色、預算">
+<button>加入清單</button>
+</form>
+<div id="list"></div>
+<p class="note">清單只存在這支手機（這個瀏覽器）裡，換裝置不會同步，清除瀏覽資料會消失。</p>
+</main>
+<script>
+const KEY='buy2027';
+const SPOTS=[['D1–2 臨空城','りんくうタウン'],['D2 四条河原町','京都 四条河原町'],['D3 嵐山','京都 嵐山'],['D4–6 松本','松本駅'],['D5 茅野','茅野駅'],['D6–9 金澤','金沢駅']];
+const UQ={id:'uq494563',n:'UNIQLO 羅紋 T 恤（リブTシャツ）',s:'ユニクロ',u:'https://www.uniqlo.com/jp/ja/products/E494563-000/00?colorDisplayCode=00&sizeDisplayCode=004',m:'MEN M／白色（00 WHITE）／¥1,990',
+stores:[['D2 京都四条河原町，步行約 540 公尺',35.00787,135.76861],['D2・D4 京都站旁',34.9847,135.7579],['D5 茅野站約 900 公尺',35.99706,138.14309],['D6–9 金澤站旁',36.5788,136.64945],['D3 嵐山一帶（距渡月橋約 1.5 公里）',35.01389,135.69406]]};
+let items;
+try{items=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(items))items=[UQ];
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const link=(h,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener">${t}</a>`;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('這個瀏覽器無法儲存清單')}}
+function draw(){
+  document.getElementById('list').innerHTML=items.map((x,i)=>`<div class="item${x.done?' done':''}"><div class="row"><input type="checkbox" data-i="${i}"${x.done?' checked':''} aria-label="買到了"><div><h2>${esc(x.n)}</h2>${x.m?`<p>${esc(x.m)}</p>`:''}${/^https?:\/\//.test(x.u)?`<p>${link(x.u,'商品頁 ↗')}</p>`:''}${x.stores?`<p><b>景點附近的門市</b></p><ul>${x.stores.map(([t,a,o])=>`<li>${link(map(a+','+o),esc(t)+' ↗')}</li>`).join('')}</ul>`:''}${x.s?`<p><b>在景點附近搜尋</b></p><div class="chips">${SPOTS.map(([t,q])=>link(map(x.s+' '+q),t)).join('')}</div>`:''}</div><button class="del" data-d="${i}" aria-label="刪除">✕</button></div></div>`).join('')||'<p>還沒有東西。</p>';
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));items.push({...d,id:Date.now()});save();draw();e.target.reset()};
+document.getElementById('list').onclick=e=>{const t=e.target;
+  if(t.dataset.i!==undefined){items[t.dataset.i].done=t.checked;save();draw()}
+  else if(t.dataset.d!==undefined&&confirm('刪除「'+items[t.dataset.d].n+'」？')){items.splice(t.dataset.d,1);save();draw()}};
+draw();
+</script>
+</body>
+</html>
